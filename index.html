@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 surprise</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-soft: #0c1220;
+      --gold: #d4af6a;
+      --gold-light: #f0dfb6;
+      --gold-dim: rgba(212, 175, 106, 0.28);
+      --text: #f3efe6;
+      --muted: rgba(243, 239, 230, 0.58);
+      --serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+        "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #10192d 0%, var(--bg) 55%, #04060b 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      position: relative;
+    }
+
+    #stardust {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.75;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: fadeIn 0.9s ease forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ---------- LOCK GATE ---------- */
+    .gate-year {
+      font-family: var(--serif);
+      font-size: clamp(3.6rem, 11vw, 6.2rem);
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: var(--gold-light);
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+
+    .gate-sub {
+      font-size: 0.88rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 34px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 32px 26px;
+      border-radius: 20px;
+      background: rgba(12, 18, 32, 0.72);
+      border: 1px solid var(--gold-dim);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .gate-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(7, 11, 20, 0.85);
+      color: var(--gold-light);
+      font-size: 1.15rem;
+      letter-spacing: 0.28em;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .gate-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.15);
+    }
+
+    .gate-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d4af6a, #b98f46);
+      color: #090d16;
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .gate-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .gate-btn:active {
+      transform: translateY(0);
+    }
+
+    .gate-error {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #e28b8b;
+    }
+
+    /* ---------- COUNTDOWN ---------- */
+    .countdown-heading {
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 6vw, 3.3rem);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 36px;
+    }
+
+    .countdown-heading span {
+      display: block;
+      color: var(--gold-light);
+    }
+
+    .countdown-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 118px));
+      gap: 14px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .time-box {
+      padding: 20px 10px;
+      border-radius: 16px;
+      background: rgba(12, 18, 32, 0.72);
+      border: 1px solid var(--gold-dim);
+      backdrop-filter: blur(10px);
+    }
+
+    .time-value {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      font-weight: 500;
+      color: var(--gold-light);
+      line-height: 1;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .countdown-actions {
+      margin-top: 28px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .action-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(12, 18, 32, 0.72);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(212, 175, 106, 0.14);
+      border-color: var(--gold);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, #d4af6a, #b98f46);
+      color: #090d16;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .action-btn.primary:hover {
+      opacity: 0.92;
+    }
+
+    /* ---------- REVEAL NOTE ---------- */
+    .note-card {
+      width: 100%;
+      max-width: 600px;
+      padding: 44px 34px 36px;
+      border-radius: 24px;
+      background: rgba(12, 18, 32, 0.78);
+      border: 1px solid var(--gold-dim);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58);
+    }
+
+    .note-eyebrow {
+      font-size: 0.76rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .note-name {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 7vw, 3.8rem);
+      font-weight: 400;
+      color: var(--gold-light);
+      letter-spacing: 0.04em;
+      margin-bottom: 22px;
+    }
+
+    /* ---------- PHOTO FRAME ---------- */
+    .photo-frame-outer {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 4 / 5;
+      margin: 0 auto 26px;
+      padding: 8px;
+      border-radius: 22px;
+      border: 1px solid var(--gold-dim);
+      background: linear-gradient(145deg, rgba(212, 175, 106, 0.12), rgba(7, 11, 20, 0.6));
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .photo-frame-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 15px;
+      overflow: hidden;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(240, 223, 182, 0.16);
+      position: relative;
+    }
+
+    .photo-frame-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    .note-divider {
+      width: 64px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin: 0 auto 24px;
+    }
+
+    .note-body {
+      font-family: var(--sans);
+      font-size: 1.02rem;
+      line-height: 1.9;
+      color: rgba(243, 239, 230, 0.92);
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .note-sis {
+      margin-top: 26px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.08rem;
+      color: var(--gold-light);
+      letter-spacing: 0.02em;
+    }
+
+    .note-hairline {
+      width: 100%;
+      max-width: 180px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin: 22px auto 16px;
+    }
+
+    .note-signoff {
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .lock-again-btn {
+      margin-top: 26px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: transparent;
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lock-again-btn:hover {
+      background: rgba(212, 175, 106, 0.1);
+      border-color: var(--gold);
+    }
+
+    @media (max-width: 480px) {
+      .countdown-row {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .time-box {
+        padding: 14px 6px;
+      }
+      .note-card {
+        padding: 34px 22px 28px;
+      }
+      .photo-frame-outer {
+        max-width: 230px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stardust"></canvas>
+
+  <!-- SCREEN 1: PASSWORD GATE -->
+  <section id="gateScreen" class="screen active" aria-label="Password gate">
+    <div class="gate-year">2027</div>
+    <div class="gate-sub">This is for Loga only</div>
+
+    <form id="gateForm" class="gate-card" autocomplete="off">
+      <label for="passInput" class="gate-label">Enter your birth date</label>
+      <input
+        id="passInput"
+        class="gate-input"
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="••••"
+        aria-label="Password"
+      />
+      <button type="submit" class="gate-btn">Enter</button>
+      <div id="gateError" class="gate-error" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- SCREEN 2: COUNTDOWN WITH TWO OPTIONS -->
+  <section id="countdownScreen" class="screen" aria-label="Countdown to 2027">
+    <h1 class="countdown-heading">
+      Counting down
+      <span>to a new year</span>
+    </h1>
+
+    <div class="countdown-row" role="timer" aria-live="polite">
+      <div class="time-box">
+        <div id="days" class="time-value">00</div>
+        <div class="time-label">Days</div>
+      </div>
+      <div class="time-box">
+        <div id="hours" class="time-value">00</div>
+        <div class="time-label">Hours</div>
+      </div>
+      <div class="time-box">
+        <div id="minutes" class="time-value">00</div>
+        <div class="time-label">Minutes</div>
+      </div>
+      <div class="time-box">
+        <div id="seconds" class="time-value">00</div>
+        <div class="time-label">Seconds</div>
+      </div>
+    </div>
+
+    <div class="countdown-actions">
+      <button id="real2027Btn" type="button" class="action-btn">Real 2027</button>
+      <button id="skipNowBtn" type="button" class="action-btn primary">Skip Now</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: FINAL NOTE -->
+  <section id="revealScreen" class="screen" aria-label="New Year message for Loga">
+    <div class="note-card">
+      <div class="note-eyebrow">HAPPY NEW YEAR</div>
+      <h2 class="note-name">Loga</h2>
+
+      <!-- EDITORIAL PHOTO FRAME -->
+      <div class="photo-frame-outer">
+        <div class="photo-frame-inner">
+          <img
+            src="https://i.ibb.co/vxtvb5Tx/Snapchat-1798263334.jpg"
+            alt="Loga"
+          />
+        </div>
+      </div>
+
+      <div class="note-divider"></div>
+
+      <p class="note-body">
+        Rg3teneee llmlaa3b tany wll websites 😂😂😂 kul snaa wnteee taibaa ya loshaaaaa wyrbb tkon sana helwaa kdaaa wnshofkk kman santeen fe c.s. wla ay haga nfskk fehaaa welsnaaa de mtkhlasshh elaa wntee aamla kul haga nfskk fehaaa wyrbb mshofsh fekee ay hagaa wehshaaa ya okhteee 🤪😍 ay khdmaa 3wdtkk 3n el happy message ely mbqtn3shh behaa de 😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂❤️❤️❤️
+      </p>
+
+      <div class="note-sis">First year with my sis loshaaaa</div>
+      <div class="note-hairline"></div>
+      <div class="note-signoff">2027 — Simple &amp; sincere.</div>
+    </div>
+
+    <button id="lockAgainBtn" type="button" class="lock-again-btn">Lock Again</button>
+  </section>
+
+  <script>
+    (function () {
+      const PASSWORD = "1912";
+      const TARGET_TIME = new Date("2027-01-01T00:00:00").getTime();
+
+      const gateScreen = document.getElementById("gateScreen");
+      const countdownScreen = document.getElementById("countdownScreen");
+      const revealScreen = document.getElementById("revealScreen");
+
+      const gateForm = document.getElementById("gateForm");
+      const passInput = document.getElementById("passInput");
+      const gateError = document.getElementById("gateError");
+      const real2027Btn = document.getElementById("real2027Btn");
+      const skipNowBtn = document.getElementById("skipNowBtn");
+      const lockAgainBtn = document.getElementById("lockAgainBtn");
+
+      const daysEl = document.getElementById("days");
+      const hoursEl = document.getElementById("hours");
+      const minutesEl = document.getElementById("minutes");
+      const secondsEl = document.getElementById("seconds");
+
+      let timerId = null;
+
+      function clearTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function showScreen(screen) {
+        gateScreen.classList.remove("active");
+        countdownScreen.classList.remove("active");
+        revealScreen.classList.remove("active");
+        screen.classList.add("active");
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function updateCountdown() {
+        const diff = TARGET_TIME - Date.now();
+
+        if (diff <= 0) {
+          clearTimer();
+          daysEl.textContent = "00";
+          hoursEl.textContent = "00";
+          minutesEl.textContent = "00";
+          secondsEl.textContent = "00";
+          showScreen(revealScreen);
+          return;
+        }
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        daysEl.textContent = pad(days);
+        hoursEl.textContent = pad(hours);
+        minutesEl.textContent = pad(minutes);
+        secondsEl.textContent = pad(seconds);
+      }
+
+      function startRealCountdown() {
+        clearTimer();
+        if (Date.now() >= TARGET_TIME) {
+          showScreen(revealScreen);
+          return;
+        }
+        showScreen(countdownScreen);
+        updateCountdown();
+        timerId = setInterval(updateCountdown, 1000);
+      }
+
+      gateForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const value = passInput.value.trim();
+
+        if (value === PASSWORD) {
+          gateError.textContent = "";
+          passInput.value = "";
+          startRealCountdown();
+        } else {
+          gateError.textContent = "Wrong code, try again.";
+          passInput.select();
+        }
+      });
+
+      real2027Btn.addEventListener("click", function () {
+        startRealCountdown();
+      });
+
+      skipNowBtn.addEventListener("click", function () {
+        clearTimer();
+        showScreen(revealScreen);
+      });
+
+      lockAgainBtn.addEventListener("click", function () {
+        clearTimer();
+        passInput.value = "";
+        gateError.textContent = "";
+        showScreen(gateScreen);
+        passInput.focus();
+      });
+
+      /* ---------- SUBTLE GOLDEN STARDUST ---------- */
+      const canvas = document.getElementById("stardust");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let particles = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function initParticles() {
+        const count = Math.min(60, Math.floor((width * height) / 18000));
+        particles = Array.from({ length: count }, function () {
+          return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.6 + 0.4,
+            vx: (Math.random() - 0.5) * 0.16,
+            vy: -Math.random() * 0.22 - 0.05,
+            alpha: Math.random() * 0.55 + 0.15
+          };
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.y < -5) p.y = height + 5;
+          if (p.x < -5) p.x = width + 5;
+          if (p.x > width + 5) p.x = -5;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(240, 223, 182, " + p.alpha + ")";
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", function () {
+        resize();
+        initParticles();
+      });
+
+      resize();
+      initParticles();
+      animate();
+    })();
+  </script>
+</body>
+</html>
