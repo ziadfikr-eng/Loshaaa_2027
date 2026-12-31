@@ -395,6 +395,9 @@
 <body>
   <canvas id="stardust"></canvas>
 
+  <!-- BACKGROUND SURPRISE AUDIO (NO CONTROLS / NO BUTTONS) -->
+  <audio id="surpriseSong" src="./song.mp3" preload="auto" loop playsinline></audio>
+
   <!-- SCREEN 1: PASSWORD GATE -->
   <section id="gateScreen" class="screen active" aria-label="Password gate">
     <div class="gate-year">2027</div>
@@ -493,6 +496,7 @@
       const real2027Btn = document.getElementById("real2027Btn");
       const skipNowBtn = document.getElementById("skipNowBtn");
       const lockAgainBtn = document.getElementById("lockAgainBtn");
+      const surpriseSong = document.getElementById("surpriseSong");
 
       const daysEl = document.getElementById("days");
       const hoursEl = document.getElementById("hours");
@@ -500,6 +504,22 @@
       const secondsEl = document.getElementById("seconds");
 
       let timerId = null;
+
+      function playSurpriseSong() {
+        if (!surpriseSong) return;
+        surpriseSong.volume = 0.85;
+        surpriseSong.currentTime = 0;
+        const playPromise = surpriseSong.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(function () {});
+        }
+      }
+
+      function stopSurpriseSong() {
+        if (!surpriseSong) return;
+        surpriseSong.pause();
+        surpriseSong.currentTime = 0;
+      }
 
       function clearTimer() {
         if (timerId !== null) {
@@ -513,6 +533,12 @@
         countdownScreen.classList.remove("active");
         revealScreen.classList.remove("active");
         screen.classList.add("active");
+
+        if (screen === revealScreen) {
+          playSurpriseSong();
+        } else {
+          stopSurpriseSong();
+        }
       }
 
       function pad(n) {
